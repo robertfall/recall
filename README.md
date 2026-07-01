@@ -16,6 +16,43 @@ This starts the local milestone from the design note:
 
 The current importer supports Claude Code and Codex transcripts. Semantic search, `sqlite-vec`, and embeddings are not implemented yet.
 
+## Build
+
+### Prerequisites
+
+- Go 1.26 or newer (see `go.mod`)
+- A C compiler (`gcc` or `clang`) with cgo enabled
+
+Recall links against SQLite through `mattn/go-sqlite3`, which is a cgo package
+that compiles a bundled SQLite amalgamation. A C toolchain is therefore
+required and `CGO_ENABLED` must be `1` (the default for native builds). This is
+also why plain `GOOS=... go build` cross-compilation does not work without a
+cross C toolchain.
+
+### Build a binary
+
+FTS5 must be enabled through the `sqlite_fts5` build tag. Without it the binary
+still compiles, but full-text search fails at runtime.
+
+```bash
+go build -tags sqlite_fts5 -o bin/recall ./cmd/recall
+```
+
+This produces `./bin/recall` (the `bin/` directory is git-ignored). Verify the
+build, including that FTS5 is compiled in:
+
+```bash
+./bin/recall doctor   # look for: sqlite_fts5: ok
+```
+
+### Install onto your PATH
+
+To install the `recall` command into `$(go env GOPATH)/bin`:
+
+```bash
+go install -tags sqlite_fts5 ./cmd/recall
+```
+
 ## Run From Source
 
 FTS5 is enabled through the SQLite driver build tag:
